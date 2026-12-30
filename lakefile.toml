@@ -1,0 +1,13 @@
+name = "verified-powersort"
+defaultTargets = ["Powersort"]
+
+[[lean_lib]]
+name = "Powersort"
+
+# all definitions and theorems without the proofs, for `lake comparator`
+[[lean_lib]]
+name = "Statements"
+
+[[lean_lib]]
+name = "CrossCheck"
+srcDir = "test"

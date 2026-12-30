@@ -1,0 +1,11 @@
+# Tooling package: Lean's semantic data for the web page (SubVerso).
+name = "leanweb"
+
+[[require]]
+name = "verified-powersort"
+path = "../.."
+
+[[require]]
+name = "subverso"
+git = "https://github.com/leanprover/subverso"
+rev = "verso-v4.36.0"

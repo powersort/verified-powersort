@@ -1,0 +1,53 @@
+# For the private GitLab project in which this is developed. Its branch main is copied to
+# https://github.com/powersort/verified-powersort, where .github/workflows/publish.yml checks the proof again and publishes
+# the page. So merge requests are checked here first, and show the page as it will be published.
+# Only the image node, because the runners of the university allow few others.
+
+default:
+  image: node:lts
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+proof:
+  variables: { GIT_DEPTH: 0 }
+  script:
+    - curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+    - export PATH="$HOME/.elan/bin:$PATH"
+    - lake build
+    - lake build CrossCheck
+    - lake comparator --paranoid --inadvisably-no-sandbox      # these runners do not allow the sandbox
+    - python3 test/up_to_date.py
+    - python3 page/build.py
+    # Everything on main becomes public. PRIVATE_WORDS, a CI/CD variable of the project or its group, says what must not: a|b|c
+    - |
+      if [ -z "$PRIVATE_WORDS" ]; then echo "PRIVATE_WORDS is not set: not checked for private words."
+      elif git grep -n -i -E "$PRIVATE_WORDS" || git log --format="%h %B" | grep -n -i -E "$PRIVATE_WORDS"
+      then echo "This must not be published."; exit 1
+      else echo "No private words."; fi
+  artifacts:
+    paths: [dist/]
+    expose_as: the page as it will be published
+    expire_in: 1 month
+
+# The theorem with the entropy needs Mathlib, 7 GB. So this only runs if something in the Lean files has changed.
+entropy:
+  rules:
+    - changes: [Powersort/**/*, Powersort.lean, entropy/**/*, lakefile.toml, lean-toolchain, .gitlab-ci.yml]
+  script:
+    - curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+    - export PATH="$HOME/.elan/bin:$PATH"
+    - cd entropy
+    - lake exe cache get
+    - lake build
+    - lake comparator --paranoid --inadvisably-no-sandbox
+
+browsers:
+  needs: [proof]
+  script:
+    - echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/99-runner   # apt cannot change its user on these runners
+    - npm install --no-save playwright
+    - npx playwright install --with-deps > install.log 2>&1 || (tail -20 install.log; exit 1)
+    - node page/test.js

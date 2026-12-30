@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Statements",
+  "solution_module": "Powersort",
+  "theorem_names": [
+    "Powersort.powersortTree_mergeCost",
+    "Powersort.stack_height",
+    "Powersort.powersortTree_leaves",
+    "Powersort.powersort_eq_mergeSort",
+    "Powersort.powerloop_eq_power",
+    "Powersort.powersortTree_columns",
+    "Powersort.powersortTree_merges",
+    "Powersort.boundaryPower_le",
+    "Powersort.stack_levels"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

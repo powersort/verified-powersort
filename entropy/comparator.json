@@ -1,0 +1,6 @@
+{
+  "challenge_module": "EntropyStatement",
+  "solution_module": "PowersortEntropy",
+  "theorem_names": ["Powersort.powersortTree_mergeCost_entropy"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

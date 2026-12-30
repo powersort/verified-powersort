@@ -1,0 +1,18 @@
+name = "verified-powersort-entropy"
+defaultTargets = ["PowersortEntropy"]
+
+[[require]]
+name = "verified-powersort"
+path = ".."
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "PowersortEntropy"
+
+# the theorem without the proof, for `lake comparator`
+[[lean_lib]]
+name = "EntropyStatement"

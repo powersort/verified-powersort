@@ -1,0 +1,74 @@
+# Checks the proof, and publishes the page at https://powersort.github.io/verified-powersort/ if everything is right.
+# Needs: Settings > Pages > Build and deployment > Source: GitHub Actions.
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  proof:
+    name: The proof and the page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Lean, and the sandbox for lake comparator
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true      # allows the sandbox on Ubuntu
+      - name: The proof
+        run: lake build
+      - name: Lean's definitions give the same results as the Python version
+        run: lake build CrossCheck
+      - name: Statements.lean is what is proved, and other checkers accept the proof as well
+        run: lake comparator --paranoid || lake comparator --paranoid --inadvisably-no-sandbox   # if the sandbox cannot start here
+      - name: The page shows the proof as it is here
+        run: python3 test/up_to_date.py
+      - name: Put the page together
+        run: python3 page/build.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  entropy:
+    name: The theorem with the entropy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Lean
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get Mathlib
+        working-directory: entropy
+        run: lake exe cache get
+      - name: The proof
+        working-directory: entropy
+        run: lake build
+      - name: EntropyStatement.lean is what is proved, and other checkers accept the proof as well
+        working-directory: entropy
+        run: lake comparator --paranoid --inadvisably-no-sandbox   # the sandbox does not see the folder above
+
+  publish:
+    name: Publish the page
+    needs: [proof, entropy]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

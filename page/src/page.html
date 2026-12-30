@@ -1,0 +1,217 @@
+{{PICTOGRAMS}}
+<header class="ps-header">
+  <a class="ps-brand" href="{{SITE}}/"><img src="{{LOGO_TIGHT}}" alt="Powersort logo" /></a>
+  <nav class="ps-nav" aria-label="On this page">
+    <a href="{{SITE}}/#algorithm">overview</a>
+    <a href="#hero">boxes</a>
+    <a href="#rule">poles</a>
+    <a href="#why">why</a>
+    <a href="#stack">stack</a>
+    <a href="#lean">proof</a>
+  </nav>
+</header>
+
+<main class="wrap" id="main">
+
+<section class="act act-hero" id="hero">
+  <span class="eyebrow">why it works</span>
+  <h1>Powersort&rsquo;s merge cost, <em>explained</em></h1>
+  <p class="lede">Powersort sorts by merging <strong>runs</strong>, the stretches of the input that are already in order.
+    Whatever the runs look like, it does little more work than necessary, and few runs ever have to wait. Here is why, in pictures.</p>
+
+  <figure class="fig" id="fig1">
+    <div class="stage"><svg id="f1svg" role="img" aria-label="The merges as colored slabs above the runs; every slab stays inside the box that hangs above its runs"></svg><span class="grip" title="Drag to resize the pictures"></span></div>
+    <div class="inputbar" id="inputbar">
+      <button class="btn btn-lime" id="runsShake" title="Try random run lengths">shake</button>
+      <button class="btn" id="f1replay" title="Build the picture again" aria-label="Replay">&#x21BA;</button>
+      <label class="ctl"><span>example</span><select id="presetSel"></select></label>
+      <label class="ctl ctl-grow"><span>run lengths</span><input type="text" id="runsIn" spellcheck="false" autocomplete="off" /></label>
+      <button class="btn" id="runsSet">set</button>
+      <div class="err" id="runsErr" role="status"></div>
+    </div>
+    <p class="caption" id="f1cap"></p>
+  </figure>
+
+  <div class="cards">
+    <div class="card3"><svg class="pi"><use href="#pi-tree"/></svg><h3>A slab is a merge</h3>
+      <p>As wide as the runs that it joins: this width is its cost. Each run pays for its own part.</p></div>
+    <div class="card3"><svg class="pi"><use href="#pi-box"/></svg><h3>A box is a budget</h3>
+      <p>It hangs above a run of length <span class="m"><i>L</i></span>, <span class="m">lg(<i>n</i>/<i>L</i>) + 2</span> levels deep: flat for long runs, deep for short ones.</p></div>
+    <div class="card3"><svg class="pi"><use href="#pi-fit"/></svg><h3>No slab sticks out</h3>
+      <p>So the colored area, the merge cost <span class="m"><i>M</i></span>, is at most the area of the boxes: <span class="m"><i>n</i>&thinsp;(<i>H</i> + 2)</span>.</p></div>
+  </div>
+
+  <div class="formula-box">
+    <div class="label">Guarantee 1</div>
+    <span class="m big"><i>M</i> &nbsp;&le;&nbsp; <i>n</i>&thinsp;(<i>H</i> + 2)</span> <a class="lean-chip" href="#L-powersortTree_mergeCost_entropy">Lean &check;</a>
+    <div class="live" id="g1live"></div>
+    <div class="live">The <span class="sw blue">blue</span> part of the boxes has area <span class="m"><i>n</i>&thinsp;<i>H</i></span>: no merge order gets by with less. Its average depth <span class="m"><i>H</i></span> is the <b>entropy</b> of the run lengths.
+      The <span class="sw green">green</span> part adds two levels.</div>
+  </div>
+  {{LEAN:lean-tree}}
+  {{LEAN:lean-cost}}
+  <p class="note">All pictures use the same run lengths. Panels marked <span class="lx-b">Lean</span> fold out the matching part of the machine-checked proof.</p>
+</section>
+
+<section class="act" id="rule">
+  <span class="eyebrow">1 &middot; the rule</span>
+  <h2>Every merge rests on a <em>pole</em></h2>
+  <p>Along the input stand poles: the tallest in the middle, two shorter ones at the quarters, four at the eighths, and so on.
+    For every two neighboring runs, a <strong>rod</strong> drops onto the poles. It reaches from the middle of one run to the middle of the next.</p>
+  <figure class="fig" id="fig2">
+    <div class="figctl">
+      <span class="seg" id="f2seg"><button data-t="0">poles</button><button data-t="1">rods</button><button data-t="2" class="on">merges</button></span>
+      <button class="btn" id="f2replay" title="Play from the start" aria-label="Replay">&#x21BA;</button>
+    </div>
+    <div class="stage"><svg id="f2svg" role="img" aria-label="Rods drop onto poles; every merge is done on the level where its rod lands"></svg><span class="grip" title="Drag to resize the pictures"></span></div>
+    <p class="caption" id="f2cap"></p>
+  </figure>
+  <div class="formula-box">
+    <div class="label">The rule</div>
+    The level where a rod lands is the <strong>power</strong> of this boundary between two runs. Powersort merges high powers first.
+  </div>
+  {{LEAN:lean-poles}}
+  {{LEAN:lean-heap}}
+</section>
+
+<section class="act" id="why">
+  <span class="eyebrow">2 &middot; why no slab sticks out</span>
+  <h2>Start near the top, and <em>only go up</em></h2>
+
+  <h3><span class="k">a</span>Every merge lifts a run</h3>
+  <div class="because wide">
+    <figure class="fig">
+      <p class="because-t">Between two poles of the same height there is always a taller one &hellip;</p>
+      <div class="stage"><svg id="f3asvg" role="img" aria-label="The line of sight between two equally tall poles is always blocked by a taller pole"></svg></div>
+      <p class="note">Point at the poles to try others.</p>
+    </figure>
+    <div class="arrow" aria-hidden="true">&#x21D2;</div>
+    <figure class="fig">
+      <p class="because-t">&hellip; so between two merges on the same level there is a higher one. It keeps them apart: no run is in both.</p>
+      <div class="stage"><svg id="f3bsvg" role="img" aria-label="One run climbs from merge to merge, at least one level each time"></svg></div>
+      <div class="chips" id="f3chips" role="group" aria-label="Choose a run to follow"></div>
+      <p class="caption" id="f3bcap"></p>
+    </figure>
+  </div>
+  <div class="formula-box"><svg class="pi pi-l"><use href="#pi-climb"/></svg>
+    A run whose first merge is on level <span class="m"><i>p</i></span> takes part in at most <span class="m"><i>p</i></span> merges. <a class="lean-chip" href="#L-one_per_level">Lean &check;</a></div>
+  {{LEAN:lean-a}}
+
+  <h3><span class="k">b</span>Long runs start near the top</h3>
+  <p>A run has a rod on either side, and each rod covers at least half of the run. Long rods land high. How high? Slide the run along the poles.</p>
+  <figure class="fig" id="fig4">
+    <div class="figctl">
+      <button class="btn btn-lime" id="f4go">&#x21C6; slide</button>
+      <label class="ctl ctl-row"><span>run length</span><input type="range" id="f4L" min="2" max="48" value="14" /><b class="val" id="f4Lv"></b></label>
+      <span class="ctl ctl-row"><span>box: lg(<i>n</i>/<i>L</i>) +</span><span class="seg" id="f4seg"><button data-t="0">0</button><button data-t="1">1</button><button data-t="2" class="on">2</button></span></span>
+    </div>
+    <div class="stage"><svg id="f4svg" role="img" aria-label="A run slides along the poles; its two rods always land inside its box"></svg><span class="grip" title="Drag to resize the pictures"></span></div>
+    <p class="caption" id="f4cap"></p>
+  </figure>
+  <p>Why <strong>+ 2</strong>? From level to level, the poles stand twice as close. After <span class="m">lg(<i>n</i>/<i>L</i>)</span> levels the gap is as long as the run, after one more level half as long.
+    The second extra level makes up for rounding.</p>
+  <div class="formula-box"><svg class="pi pi-l"><use href="#pi-slide"/></svg>
+    Both rods of a run land inside its box. <a class="lean-chip" href="#L-boundaryPower_le">Lean &check;</a></div>
+  {{LEAN:lean-b}}
+
+  <div class="qed">
+    <div><svg class="pi"><use href="#pi-slide"/></svg><span>start inside the box</span></div><i>+</i>
+    <div><svg class="pi"><use href="#pi-climb"/></svg><span>one level up per merge</span></div><i>=</i>
+    <div class="res"><svg class="pi"><use href="#pi-fit"/></svg><span>at most <span class="m">lg(<i>n</i>/<i>L</i>) + 2</span> merges, no slab outside <a class="lean-chip" href="#L-powersortTree_columns">Lean &check;</a></span></div>
+  </div>
+  {{LEAN:lean-fit}}
+</section>
+
+<section class="act" id="stack">
+  <span class="eyebrow">3 &middot; the stack</span>
+  <h2>One waiting run <em>per level</em></h2>
+  <p>Powersort reads the runs from left to right. A run whose right partner is not ready yet <strong>waits</strong> on the level of its next merge. The waiting runs are Powersort&rsquo;s stack.</p>
+  <div class="pg-grid wide">
+    <div class="panel panel-code">
+      <div class="panel-title">the merge rule</div>
+      <pre id="f6code"></pre>
+    </div>
+    <figure class="fig" id="fig6">
+      <div class="stage"><svg id="f6svg" role="img" aria-label="The waiting runs of Powersort, step by step: at most one per level"></svg><span class="grip" title="Drag to resize the pictures"></span></div>
+      <div class="transport">
+        <button class="btn" id="f6reset" title="Back to the start">&#x21BA;</button>
+        <button class="btn" id="f6prev" title="One step back">&lsaquo;</button>
+        <button class="btn btn-lime" id="f6play">&#x25B6; play</button>
+        <button class="btn" id="f6next" title="One step forward">&rsaquo;</button>
+        <input type="range" id="f6scrub" min="0" max="1" value="0" aria-label="Step" />
+        <span class="stepno" id="f6no"></span>
+      </div>
+      <p class="caption" id="f6cap"></p>
+    </figure>
+  </div>
+  <div class="formula-box">
+    <div class="label">Guarantee 2</div>
+    <svg class="pi pi-l"><use href="#pi-one"/></svg>Never more than <span class="m">lg&thinsp;<i>n</i> + 1</span> runs wait: 30 for a billion elements. <a class="lean-chip" href="#L-stack_height">Lean &check;</a>
+    <div class="live">Two runs on one level would need two equal poles without a taller one between them.
+      And no rod drops below level <span class="m">lg&thinsp;<i>n</i> + 1</span>, where the poles are closer together than the middles of any two runs.</div>
+  </div>
+  {{LEAN:lean-rule}}
+  {{LEAN:lean-inv}}
+  {{LEAN:lean-stack}}
+</section>
+
+<section class="act" id="lean">
+  <span class="eyebrow">4 &middot; checked by a machine</span>
+  <h2>The whole proof, <em>in Lean</em></h2>
+  <p>Pictures can mislead. So the argument is also written in <a href="https://lean-lang.org">Lean 4</a>, where a computer checks every step.
+    All of it is on this page, in the fold-out panels next to the pictures. This is how the parts fit together:</p>
+  <div class="pmap" id="pmap" role="group" aria-label="How the parts of the proof depend on each other">
+    <svg id="pmapsvg" aria-hidden="true"></svg>
+    <div class="pn goal" id="pm-g1" data-needs="pm-col pm-one" style="--a:g1"><svg class="pi"><use href="#pi-fit"/></svg><div><b>Guarantee 1</b> <span class="m"><i>M</i> &le; <i>n</i>&thinsp;(<i>H</i> + 2)</span><br /><a class="zo" href="#L-powersortTree_mergeCost">powersortTree_mergeCost</a></div></div>
+    <div class="pn goal" id="pm-g2" data-needs="pm-one pm-lev" style="--a:g2"><svg class="pi"><use href="#pi-wait"/></svg><div><b>Guarantee 2</b> at most <span class="m">lg&thinsp;<i>n</i> + 1</span> wait<br /><a class="zo" href="#L-stack_height">stack_height</a></div></div>
+    <div class="pn" id="pm-col" data-needs="pm-now pm-half" style="--a:col"><svg class="pi"><use href="#pi-climb"/></svg><div>Above a run: at most one slab per level, all inside its box<br /><a class="zo" href="#L-powersortTree_columns">powersortTree_columns</a></div></div>
+    <div class="pn" id="pm-one" style="--a:one"><svg class="pi"><use href="#pi-one"/></svg><div>One per level, <i>B</i> levels: at most <i>B</i><br /><a class="zo" href="#L-one_per_level">one_per_level</a></div></div>
+    <div class="pn" id="pm-lev" data-needs="pm-now" style="--a:lev"><svg class="pi"><use href="#pi-wait"/></svg><div>On the stack: at most one run per level<br /><a class="zo" href="#L-stack_levels">stack_levels</a></div></div>
+    <div class="pn" id="pm-now" data-needs="pm-tie" style="--a:now"><svg class="pi"><use href="#pi-now"/></svg><div>Finishing now would give a tree with low levels first, and this stays true for every new run<br /><a class="zo" href="#L-inv_step">inv_step</a>, <a class="zo" href="#L-level_free">level_free</a></div></div>
+    <div class="pn" id="pm-half" style="--a:half"><svg class="pi"><use href="#pi-slide"/></svg><div>Both rods of a run land inside its box<br /><a class="zo" href="#L-boundaryPower_le">boundaryPower_le</a></div></div>
+    <div class="pn" id="pm-tie" style="--a:tie"><svg class="pi"><use href="#pi-sight"/></svg><div>Between two equal poles there is a taller one<br /><a class="zo" href="#L-no_tie">no_tie</a></div></div>
+    <div class="pn side" id="pm-sort" style="--a:so"><svg class="pi"><use href="#pi-sort"/></svg><div><b>It sorts</b>, and keeps equal elements in order<br /><a class="zo" href="#L-powersort_eq_mergeSort">powersort_eq_mergeSort</a></div></div>
+    <div class="pn side" id="pm-cp" style="--a:cp"><svg class="pi"><use href="#pi-bits"/></svg><div><b>CPython&rsquo;s loop</b> computes the same powers<br /><a class="zo" href="#L-powerloop_eq_power">powerloop_eq_power</a></div></div>
+  </div>
+  <p class="note" id="leanStats"></p>
+  <details class="lmap"><summary class="panel-title">how to read the Lean panels</summary>
+    <p style="margin:.2rem 0 .5rem;font-size:.92rem">Point at any name for its meaning and type. A <a class="zo" href="#L-boundaryPower">dotted name</a> is defined on this page: click to go there.
+      In a proof, point at a step such as <code>omega</code> or <code>rw</code> to see what is left to show after it. Click pins a card.</p>
+    <div class="lkey">
+      <code>def</code><span>defines a function or a property; <code>theorem</code> states a fact and proves it</span>
+      <code>f x y</code><span>the function <code>f</code> applied to <code>x</code> and <code>y</code>; no brackets, no commas</span>
+      <code>(n : Nat)</code><span><code>n</code> is a whole number &ge; 0. On <code>Nat</code>, <code>/</code> rounds down and <code>Nat.log2</code> is lg rounded down</span>
+      <code>(h : 0 &lt; L)</code><span>an assumption, named <code>h</code> so that the proof can refer to it</span>
+      <code>&forall; L &isin; Ls, &hellip;</code><span>for every <code>L</code> in the list <code>Ls</code></span>
+      <code>| leaf L =&gt; &hellip;</code><span>one case per shape: here, the case of a single run</span>
+      <span class="lkk"><code>t.size</code>, <code>&sigma;.stack</code></span><span>the function <code>size</code> applied to <code>t</code>; the part <code>stack</code> of the state <code>&sigma;</code></span>
+      <span class="lkk"><code>omega</code>, <code>grind</code>, <code>simp</code></span><span>Lean fills in routine steps by itself: arithmetic, case distinctions, rewriting</span>
+      <span class="lkk"><code>n</code>, <code>a</code>, <code>b</code>, <code>p</code></span><span>letters that a statement does not introduce are whole numbers, declared once per file</span>
+    </div>
+  </details>
+  {{LEAN:lean-sort}}
+  {{LEAN:lean-cpython}}
+  <p>Lean accepts the whole proof. It rests on Lean&rsquo;s three standard axioms, and no step is left open. The four other proof checkers that come with Lean accept it, too.
+    The model covers the merge rule on lists, not a full sorting library.</p>
+  <div class="formula-box">
+    <div class="label">Check it yourself</div>
+    <pre class="lcode">git clone {{REPO}}
+cd verified-powersort
+lake build</pre>
+    <div class="live">This needs <a href="https://lean-lang.org/install/">Lean</a>, takes a few seconds, and checks all but the last step, from the boxes to the entropy <i>H</i>.
+      What you have to read to know what is proved fits into one file, <a href="{{REPO}}/blob/main/Statements.lean">Statements.lean</a>.</div>
+  </div>
+  <p class="note">After Theorem 3.3 and Proposition 3.5 of
+    <a href="https://www.wild-inter.net/publications/cawley-gelling-nebel-smith-wild-2023">Multiway Powersort</a> (ALENEX 2023).
+    Powersort: <a href="https://www.wild-inter.net/publications/munro-wild-2018">Nearly-Optimal Mergesorts</a> (ESA 2018).
+    For lectures: <a href="lecture.html">Guarantee 1 as an animation with sieves</a>.
+    Lean code typeset from Lean&rsquo;s own data with <a href="https://github.com/leanprover/subverso">SubVerso</a>.</p>
+</section>
+
+</main>
+
+<footer class="ps-foot">
+  <img src="{{LOGO_SQUARE}}" alt="" />
+  <p>Sebastian Wild&nbsp;&nbsp;<span class="tag">#PowerSort &mdash; adaptive_ stable_ sorting_</span></p>
+</footer>
+{{MEMORIAM}}

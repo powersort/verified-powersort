@@ -1,0 +1,68 @@
+<header class="ps-header">
+  <a class="ps-brand" href="{{SITE}}/"><img src="{{LOGO_TIGHT}}" alt="Powersort logo" /></a>
+  <nav class="ps-nav" aria-label="Related pages">
+    <a href="{{SITE}}/#algorithm">overview</a>
+    <a href="index.html">explained &rsaquo;</a>
+    <a href="index.html#lean">lean proof &rsaquo;</a>
+  </nav>
+</header>
+
+<main class="wrap" id="main">
+  <span class="eyebrow">the proof, step by step</span>
+  <h1>Why Powersort&rsquo;s merge cost is at most <em><span class="m"><i>n</i>&thinsp;(<i>H</i> + 2)</span></em></h1>
+  <p class="lede">Powersort sorts by merging runs, the stretches of the input that are already in order. The <strong>merge cost</strong> adds up
+    the lengths of all merge results. This page walks through the proof that the merge cost never exceeds
+    <span class="m"><i>n</i>&thinsp;(<i>H</i> + 2)</span>, one picture at a time: press <b>next</b>, watch, read.
+    (<span class="m"><i>n</i></span> is the number of elements and <span class="m"><i>H</i></span> the entropy of the run lengths: the average of
+    <span class="m">lg(<i>n</i>/<i>L</i>)</span> over all elements, where <span class="m"><i>L</i></span> is the length of the element&rsquo;s run.)</p>
+
+  <div class="inputbar panel">
+    <label class="ctl"><span>example</span><select id="presetSel"></select></label>
+    <label class="ctl ctl-grow"><span>run lengths</span><input type="text" id="runsIn" spellcheck="false" autocomplete="off" /></label>
+    <button class="btn btn-lime" id="runsSet">set</button>
+    <div class="err" id="runsErr" role="status"></div>
+  </div>
+
+  <div class="tour" id="tour">
+    <aside class="panel narr" id="narr" aria-live="polite">
+      <div class="narr-step" id="nStep"></div>
+      <h2 id="nTitle"></h2>
+      <div class="narr-text" id="nText"></div>
+    </aside>
+    <div class="split" id="split" role="separator" aria-orientation="vertical" title="Drag to resize" tabindex="0"></div>
+    <div class="stagecol">
+      <div class="follow"><span>the text follows the run of length</span><div class="chips" id="followChips"></div></div>
+      <div class="stage" id="stage"><svg id="avSvg" role="img" aria-label="The proof of the merge-cost bound, animated"></svg></div>
+      <div class="transport">
+        <button class="btn" id="avBack" title="One step back (←)">&lsaquo; back</button>
+        <button class="btn btn-lime" id="avNext" title="Next step (→ or space)">next &rsaquo;</button>
+        <button class="btn" id="avReplay" title="Play this step again">&#x21BA; replay</button>
+        <div class="stepbar" id="avBar"></div>
+        <label class="ctl ctl-row"><span>speed</span><select id="avSpeed"><option value="0.5">½ ×</option><option value="1" selected>1 ×</option><option value="2">2 ×</option></select></label>
+      </div>
+      <p class="note">Runs can also be given in the page address, e.g. <code>#runs=5,3,3,14,1,2</code>.</p>
+    </div>
+  </div>
+
+  <section class="after">
+    <h2>What the pictures showed</h2>
+    <ol class="recap">
+      <li>The merge cost is the total area of the piles: each run contributes its length times the number of merges it takes part in.</li>
+      <li>A run is merged at most as often as the larger power of its two boundaries.</li>
+      <li>The stretch of each boundary contains half of the run next to it, and a half of length <span class="m"><i>L</i>/2</span> is caught by the
+        first sieve whose ticks are at most <span class="m"><i>L</i>/2</span> apart. That is sieve number <span class="m">lg(<i>n</i>/<i>L</i>) + 2</span> at the latest.</li>
+      <li>So every pile has height at most <span class="m">lg(<i>n</i>/<i>L</i>) + 2</span>, and the total area is at most
+        <span class="m"><i>n</i>&thinsp;(<i>H</i> + 2)</span>.</li>
+    </ol>
+    <p>The same argument in one picture, and the bound on the stack height, are on the page
+      <a href="index.html">Powersort&rsquo;s merge cost, explained</a>, together with the complete proof,
+      <a href="index.html#lean">checked in Lean</a>. The proof follows Theorem 3.3 of
+      <a href="https://www.wild-inter.net/publications/cawley-gelling-nebel-smith-wild-2023">Multiway Powersort</a> (ALENEX 2023).
+      The pictures follow <a href="https://www.wild-inter.net/teaching/animations/merge-cost-bound">this animation</a>, which shows them without the text.</p>
+  </section>
+</main>
+
+<footer class="ps-foot">
+  <img src="{{LOGO_SQUARE}}" alt="" />
+  <p>Sebastian Wild&nbsp;&nbsp;<span class="tag">#PowerSort &mdash; adaptive_ stable_ sorting_</span></p>
+</footer>
