@@ -114,7 +114,8 @@ async function test(name) {
   /* the animation for lectures */
   page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); errors = []; page.on("pageerror", e => errors.push(String(e)));
   await page.goto(LECTURE); await page.waitForTimeout(500);
-  const l = await page.evaluate(() => ({ goat: !!document.querySelector("script[data-goatcounter]"), back: !!document.querySelector('a[href="index.html"]') })); check(l.goat && l.back, "lecture: the visitor counter and the way back are there");
+  const l = await page.evaluate(() => ({ goat: !!document.querySelector("script[data-goatcounter]"), back: !!document.querySelector('a[href="index.html"]'), original: document.getElementById("original").href.endsWith("/merge-cost-bound#runs=5,3,3,14,1,2") }));
+  check(l.goat && l.back && l.original, "lecture: the visitor counter, the way back, and the original with the same runs are there " + J(l));
   const lec = await page.evaluate(LECTURE_SWEEP); check(!lec.length, "lecture: all inputs and steps, nothing changes its height " + J(lec.slice(0, 4)));
   await page.selectOption("#avSpeed", "2"); await page.evaluate("go(5, null)"); await page.click("#avReplay"); await page.waitForTimeout(1500);
   const t = await page.evaluate("[AV.T > AV.S.scenes[5].start + 1, AV.step]"); check(t[0] && t[1] === 5, "lecture: the sieves move " + J(t));

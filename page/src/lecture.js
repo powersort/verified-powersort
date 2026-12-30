@@ -323,6 +323,7 @@ function setRuns(runs, preset) {
   setup();
   $("runsIn").value = ST.runs.join(" "); $("runsErr").textContent = ""; $("presetSel").value = preset || "custom";
   try { history.replaceState(null, "", "#runs=" + ST.runs.join(",")); } catch (_) {}
+  $("original").hash = ST.m.n <= 256 ? "runs=" + ST.runs.join(",") : "";      /* the original takes the same runs, up to 256 elements */
   go(0, null);
 }
 function init() {
